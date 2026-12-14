@@ -1,0 +1,31 @@
+﻿name: Onlayn Test Tizimi CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodni yuklab olish (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 muhitini o'rnatish
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bog'liqliklarni o'rnatish va kod sintaksisini tekshirish
+        run: |
+          pip install -r monolith-app/requirements.txt
+          pip install -r grading-service/requirements.txt
+          python -m py_compile monolith-app/app.py grading-service/service.py
+
+      - name: Monolith App Docker obrazini yig'ish (Build)
+        run: docker build -t online-test-monolith:latest ./monolith-app
+
+      - name: Grading Service Docker obrazini yig'ish (Build)
+        run: docker build -t online-test-grading:latest ./grading-service
